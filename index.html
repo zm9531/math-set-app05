@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آزمایشگاه هوشمند مجموعه‌ها</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: 1.35rem;
+      text-align: center;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+      align-items: center;
+    }
+    button, select {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 0.45rem 0.85rem;
+      cursor: pointer;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border-color: transparent;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      justify-content: center;
+      margin-top: 0.9rem;
+    }
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    main {
+      max-width: 1100px;
+      margin: 1.25rem auto;
+      padding: 0 1rem 2rem;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+    .canvas-wrap { text-align: center; }
+    canvas {
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    body.dark canvas { background: #0f172a; }
+    .canvas-caption {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.4rem;
+    }
+    label { display: block; margin: 0.55rem 0 0.25rem; font-size: 0.95rem; }
+    input[type="text"] { #setA { border: 2px solid #000000 !important; }
+#setB { border: 2px solid #f97316 !important; } /* نارنجی */
+#setC { border: 2px solid #a855f7 !important; } /* بنفش */
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }     #setA { border: 2px solid #000000 !important; }
+    #setB { border: 2px solid #f97316 !important; }
+    #setC { border: 2px solid #a855f7 !important; }
+
+    #setA:focus { border: 2px solid #000000 !important; outline: none; }
+    #setB:focus { border: 2px solid #f97316 !important; outline: none; }
+    #setC:focus { border: 2px solid #a855f7 !important; outline: none; }
+    .ops {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.7rem;
+    }
+    .ops button { font-size: 0.9rem; }
+    .op-union { background: #2563eb; }
+    .op-inter { background: #16a34a; }
+    .op-diff { background: #dc2626; }
+    .op-single { background: #d97706; }
+    .result {
+      margin-top: 0.8rem;
+      padding: 0.8rem;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      min-height: 48px;
+      white-space: pre-wrap;
+      direction: ltr;
+      text-align: left;
+    }
+    .note { color: var(--muted); font-size: 0.85rem; margin: 0.4rem 0; }
+    .color-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      margin-inline-end: 4px;
+    }
+    .quiz-box { line-height: 1.8; }
+    .quiz-q { margin-bottom: 0.8rem; }
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+    @media (max-width: 800px) {
+      .quiz-grid { grid-template-columns: 1fr; }
+    }
+    #quizFeedback {
+      margin-top: 0.8rem;
+      font-weight: 700;
+      min-height: 1.5em;
+    }
+    .commercial h3 { margin-top: 1rem; margin-bottom: 0.35rem; }
+    .commercial p, .commercial li { color: var(--text); }
+    #subsetResult {
+      white-space: pre-wrap;
+      margin-top: 0.8rem;
+      direction: ltr;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem;
+      min-height: 80px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="appTitle">آزمایشگاه هوشمند مجموعه‌ها</h1>
+    <div class="controls">
+      <label style="margin:0;display:flex;align-items:center;gap:0.4rem">
+        <span id="lblSetCount">تعداد مجموعه‌ها:</span>
+        <select id="setCount">
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+        </select>
+      </label>
+      <button type="button" id="themeBtn" class="secondary">🌙 / ☀️</button>
+      <button type="button" id="langBtn" class="secondary">English</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="venn" id="tabVenn">نمودار ون</button>
+      <button class="tab" data-tab="subsets" id="tabSubsets">زیرمجموعه‌ها</button>
+      <button class="tab" data-tab="quiz" id="tabQuiz">آزمون هوشمند</button>
+      <button class="tab" data-tab="biz" id="tabBiz">تجاری‌سازی</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- پنل نمودار ون -->
+    <section id="venn" class="panel active">
+      <div class="grid">
+        <div class="card canvas-wrap">
+          <canvas id="vennCanvas" width="520" height="420"></canvas>
+          <div class="canvas-caption" id="vennCaption">نمودار ون تعاملی — روی دکمه‌های عملیات کلیک کنید</div>
+                  <div class="color-legend">
+          <span><i class="dot" style="background:#2563eb"></i>اجتماع</span>
+          <span><i class="dot" style="background:#16a34a"></i>اشتراک</span>
+          <span><i class="dot" style="background:#dc2626"></i>تفاضل</span>
+        </div>
+        </div>
+        <div class="card">
+          <label id="labelA">مجموعه A (با ویرگول جدا کنید)</label>
+          <input type="text" id="setA" placeholder="مثال: 1,2,3" />
+          <label id="labelB">مجموعه B</label>
+          <input type="text" id="setB" placeholder="مثال: 2,3,4" />
+          <label id="labelC">مجموعه C</label>
+          <input type="text" id="setC" placeholder="مثال: 3,5,6" />
+
+          <div id="ops2" class="ops" style="display:none">
+            <button class="op-single" onclick="highlight('A')">A</button>
+            <button class="op-single" onclick="highlight('B')">B</button>
+            <button class="op-union" onclick="highlight('A∪B')">A ∪ B</button>
+            <button class="op-inter" onclick="highlight('A∩B')">A ∩ B</button>
+            <button class="op-diff" onclick="highlight('A−B')">A − B</button>
+            <button class="op-diff" onclick="highlight('B−A')">B − A</button>
+            <button class="secondary" onclick="highlight('none')" id="btnClear2">پاک کردن</button>
+          </div>
+
+          <div id="ops3" class="ops">
+            <button class="op-single" onclick="highlight('A')">A</button>
+            <button class="op-single" onclick="highlight('B')">B</button>
+            <button class="op-single" onclick="highlight('C')">C</button>
+            <button class="op-union" onclick="highlight('A∪B')">A ∪ B</button>
+            <button class="op-union" onclick="highlight('A∪C')">A ∪ C</button>
+            <button class="op-union" onclick="highlight('B∪C')">B ∪ C</button>
+            <button class="op-union" onclick="highlight('A∪B∪C')">A ∪ B ∪ C</button>
+            <button class="op-inter" onclick="highlight('A∩B')">A ∩ B</button>
+            <button class="op-inter" onclick="highlight('A∩C')">A ∩ C</button>
+            <button class="op-inter" onclick="highlight('B∩C')">B ∩ C</button>
+            <button class="op-inter" onclick="highlight('A∩B∩C')">A ∩ B ∩ C</button>
+            <button class="op-diff" onclick="highlight('A−B')">A − B</button>
+            <button class="op-diff" onclick="highlight('B−A')">B − A</button>
+            <button class="op-diff" onclick="highlight('A−C')">A − C</button>
+            <button class="op-diff" onclick="highlight('C−A')">C − A</button>
+            <button class="op-diff" onclick="highlight('B−C')">B − C</button>
+            <button class="op-diff" onclick="highlight('C−B')">C − B</button>
+            <button class="secondary" onclick="highlight('none')" id="btnClear3">پاک کردن</button>
+          </div>
+
+          <div class="result" id="resultBox">نتیجه عملیات اینجا نمایش داده می‌شود</div>
+          <p class="note" id="vennNote">اعضا را وارد کنید، سپس یک عملیات را انتخاب کنید تا هم نتیجه و هم ناحیهٔ مربوط در نمودار ون مشخص شود.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- پنل زیرمجموعه‌ها -->
+    <section id="subsets" class="panel">
+      <div class="card">
+        <label id="lblSubsetSelect">انتخاب مجموعه برای محاسبه زیرمجموعه‌ها</label>
+        <select id="subsetSelect"></select>
+        <label id="subsetInputLabel">اعضای مجموعه </label>
+        <input type="text" id="subsetInput" placeholder="1,2,3" />
+        <div style="margin-top:0.7rem">
+          <button type="button" onclick="calcSubsets()" id="btnCalcSubsets">محاسبه زیرمجموعه‌ها</button>
+        </div>
+        <div id="subsetResult"></div>
+        <p class="note" id="subsetNote">حداکثر ۱۰ عضو مجاز است (۲^n زیرمجموعه).</p>
+      </div>
+    </section>
+
+    <!-- پنل آزمون -->
+    <section id="quiz" class="panel">
+      <div class="card">
+        <button type="button" onclick="newQuiz()" id="btnNewQuiz">سوال جدید</button>
+        <div id="quizArea" style="margin-top:1rem"></div>
+        <div id="quizFeedback"></div>
+      </div>
+    </section>
+
+    <!-- پنل تجاری‌سازی -->
+    <section id="biz" class="panel">
+      <div class="card commercial">        <h2>طرح تجاری‌سازی</h2>
+        <p><strong>۱. بازار هدف</strong><br>
+        مدارس هوشمند سراسر کشور و پلتفرم‌های آموزش آنلاین ریاضی.</p>
+        <p><strong>۲. مدل درآمدزایی</strong></p>
+        <ul>
+          <li>فروش لایسنس سالانه به مدارس و آموزشگاه‌ها (B2B)</li>
+          <li>اشتراک ویژه برای دانش‌آموزان و معلمان، همراه با آزمون‌های تحلیل‌گر و گزارش پیشرفت</li>
+          <li>نسخهٔ سازمانی برای ادغام در سامانه‌های یادگیری الکترونیکی (LMS)</li>
+        </ul>
+        <p><strong>۳. ارزش افزوده</strong><br>
+        تنها اپلیکیشنی که با دقت بسیار بالا منطق اجتماع، اشتراک و تفاضل را هم‌زمان با رسم پویای نمودار ون ترکیب می‌کند؛ دانش‌آموز هم نتیجهٔ نمادین را می‌بیند و هم جایگاه دقیق اعضا را روی ناحیهٔ درست نمودار.</p>
+        <p><strong>۴. پتانسیل رشد</strong><br>
+        قابلیت افزودن مباحث احتمال، آمار، و منطق مجموعه‌ها در نسخه‌های بعدی برای مقاطع بالاتر؛ همچنین ادغام با سامانه‌های تربیت مهارت‌های تحلیلی و محتوای بومی آموزشی.</p>
+        <p><strong>۵. مسیر توسعهٔ پیشنهادی</strong></p>
+        <ul>
+          <li>نسخهٔ PWA آفلاین برای کلاس‌های کم‌دسترسی</li>
+          <li>پنل معلم: ساخت تمرین از روی مثال کلاس + کارنامهٔ خودکار</li>
+          <li>گواهینامهٔ دیجیتال پایان سطح و اتصال به بازار مدارس هوشمند</li>
+        </ul>      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ========== i18n (فقط لایه ترجمه — منطق اصلی دست نخورده) ========== */
+    const T = {
+      fa: {
+        appTitle: 'آزمایشگاه هوشمند مجموعه‌ها',
+        lblSetCount: 'تعداد مجموعه‌ها:',
+        langBtn: 'English',
+        tabVenn: 'نمودار ون',
+        tabSubsets: 'زیرمجموعه‌ها',
+        tabQuiz: 'آزمون هوشمند',
+        tabBiz: 'تجاری‌سازی',
+        vennCaption: 'نمودار ون تعاملی — روی دکمه‌های عملیات کلیک کنید',
+        labelA: 'مجموعه A (با ویرگول جدا کنید)',
+        labelB: 'مجموعه B',
+        labelC: 'مجموعه C',
+        btnClear: 'پاک کردن',
+        resultPlaceholder: 'نتیجه عملیات اینجا نمایش داده می‌شود',
+        vennNote: 'اعضا را وارد کنید، سپس یک عملیات را انتخاب کنید تا هم نتیجه و هم ناحیهٔ مربوط در نمودار ون مشخص شود.',
+        lblSubsetSelect: 'انتخاب مجموعه برای محاسبه زیرمجموعه‌ها',
+        subsetMembersPrefix: 'اعضای مجموعه ',
+        btnCalcSubsets: 'محاسبه زیرمجموعه‌ها',
+        subsetNote: 'حداکثر ۱۰ عضو مجاز است (۲^n زیرمجموعه).',
+        subsetMax: 'حداکثر ۱۰ عضو مجاز است.',
+        subsetEmpty: 'مجموعه‌ای وارد نشده است. ابتدا در تب نمودار ون اعضا را وارد کنید و سپس مجموعه را انتخاب کنید.',
+        subsetCount: 'تعداد زیرمجموعه‌ها',
+        optA: 'مجموعه A',
+        optB: 'مجموعه B',
+        optC: 'مجموعه C',
+        optAll2: 'A ∪ B (یکتا)',
+        optAll3: 'A ∪ B ∪ C (یکتا)',
+        btnNewQuiz: 'سوال جدید',
+        quizNeedData: 'ابتدا در تب «نمودار ون» برای مجموعه‌ها مثال وارد کنید؛ سپس اینجا سوال جدید بگیرید.',
+        quizInit: 'ابتدا در تب «نمودار ون» مثال وارد کنید، سپس «سوال جدید» را بزنید.',
+        yourExample: 'مثال شما:',
+        question: 'سوال',
+        findValue: 'را بیابید.',
+        writeMembers: '۱) اعضای نتیجه را بنویسید',
+        membersHint: '(با ویرگول؛ برای تهی بنویسید: خالی یا ∅)',
+        clickRegions: '۲) روی نمودار ون، فقط ناحیه‌هایی را کلیک کنید که به',
+        clickRegions2: 'تعلق دارند (سبز می‌شوند). دوباره کلیک = لغو.',
+        checkAnswer: 'بررسی پاسخ',
+        resetRegions: 'بازنشانی نواحی',
+        clickHint: 'کلیک روی ناحیه‌ها = کامل‌کردن نمودار ون',
+        vennLabel: 'نمودار ون',
+        excellent: 'عالی! هم اعضا و هم نمودار ون درست است.',
+        membersOkRegionsBad: 'اعضا درست است',
+        regionsStillBad: 'اما ناحیه‌های نمودار ون هنوز کامل/صحیح نیست. دوباره روی ناحیه‌های مربوط به',
+        regionsOkMembersBad: 'نمودار ون درست انتخاب شده، اما اعضا نادرست است. پاسخ صحیح اعضا:',
+        bothBad: 'هر دو بخش نیاز به اصلاح دارد. پاسخ صحیح اعضا:',
+        reselect: '— ناحیه‌های درست را دوباره انتخاب کنید.',
+        union: 'اجتماع',
+        inter: 'اشتراک',
+        diff: 'تفاضل',
+        singleSet: 'مجموعه',
+        bizTitle: 'طرح تجاری‌سازی — آزمایشگاه هوشمند مجموعه‌ها',
+        bizMarketTitle: 'بازار هدف',
+        bizMarket: 'مدارس، آموزشگاه‌های کنکور، دانشگاه‌ها، پلتفرم‌های آموزش آنلاین و والدین دانش‌آموزان علاقه‌مند به ریاضیات پایه و المپیاد.',
+        bizModelTitle: 'مدل درآمدزایی',
+        bizModel1: 'نسخهٔ رایگان آموزشی برای مدارس',
+        bizModel2: 'اشتراک معلم / کلاس برای آزمون‌ساز هوشمند و گزارش پیشرفت',
+        bizModel3: 'لایسنس سازمانی برای آموزشگاه‌ها و سامانه‌های LMS',
+        bizValueTitle: 'ارزش افزوده',
+        bizValue: 'یادگیری بصری مجموعه‌ها با نمودار ون تعاملی، بازخورد آنی در آزمون، و تولید زیرمجموعه‌ها — مناسب ارائه در جشنواره خوارزمی به عنوان اثر علمی-فناوری.',
+        bizGrowthTitle: 'پتانسیل رشد',
+        bizGrowth: 'افزودن مبحث‌های جبر مجموعه‌ها، احتمال مقدماتی، خروجی PDF کاربرگ، و نسخهٔ موبایل Progressive Web App.',
+        bizPathTitle: 'مسیر توسعه',
+        bizPath: 'نمونهٔ فعلی → پایلوت مدارس → انتشار دوزبانه → اتصال به حساب کاربری معلم و بانک سوال.',
+        phA: 'مثال: 1,2,3',
+        phB: 'مثال: 2,3,4',
+        phC: 'مثال: 3,5,6',
+        phQuiz: 'مثال: 1,2,3'
+      },
+      en: {
+        appTitle: 'Smart Sets Laboratory',
+        lblSetCount: 'Number of sets:',
+        langBtn: 'فارسی',
+        tabVenn: 'Venn Diagram',
+        tabSubsets: 'Subsets',
+        tabQuiz: 'Smart Quiz',
+        tabBiz: 'Commercialization',
+        vennCaption: 'Interactive Venn diagram — click operation buttons',
+        labelA: 'Set A (comma-separated)',
+        labelB: 'Set B',
+        labelC: 'Set C',
+        btnClear: 'Clear',
+        resultPlaceholder: 'Operation result appears here',
+        vennNote: 'Enter members, then choose an operation to see both the result and the highlighted Venn regions.',
+        lblSubsetSelect: 'Choose a set to compute subsets',
+        subsetMembersPrefix: 'Members of set ',
+        btnCalcSubsets: 'Compute subsets',
+        subsetNote: 'Maximum 10 members allowed (2^n subsets).',
+        subsetMax: 'Maximum 10 members allowed.',
+        subsetEmpty: 'No set entered. First enter members in the Venn tab, then select a set here.',
+        subsetCount: 'Number of subsets',
+        optA: 'Set A',
+        optB: 'Set B',
+        optC: 'Set C',
+        optAll2: 'A ∪ B (unique)',
+        optAll3: 'A ∪ B ∪ C (unique)',
+        btnNewQuiz: 'New question',
+        quizNeedData: 'First enter examples for the sets in the “Venn Diagram” tab; then generate a new question here.',
+        quizInit: 'First enter an example in the “Venn Diagram” tab, then press “New question”.',
+        yourExample: 'Your example:',
+        question: 'Question',
+        findValue: 'Find the value of',
+        writeMembers: '1) Write the result members',
+        membersHint: '(comma-separated; for empty write: empty or ∅)',
+        clickRegions: '2) On the Venn diagram, click only the regions that belong to',
+        clickRegions2: '(they turn green). Click again to deselect.',
+        checkAnswer: 'Check answer',
+        resetRegions: 'Reset regions',
+        clickHint: 'Click regions = complete the Venn diagram',
+        vennLabel: 'Venn diagram',
+        excellent: 'Excellent! Both members and Venn regions are correct.',
+        membersOkRegionsBad: 'Members are correct',
+        regionsStillBad: 'but the Venn regions are not complete/correct yet. Click again the regions for',
+        regionsOkMembersBad: 'Venn regions are correct, but members are wrong. Correct members:',
+        bothBad: 'Both parts need correction. Correct members:',
+        reselect: '— select the correct regions again.',
+        union: 'Union',
+        inter: 'Intersection',
+        diff: 'Difference',
+        singleSet: 'Set',
+        bizTitle: 'Commercialization Plan — Smart Sets Laboratory',
+        bizMarketTitle: 'Target market',
+        bizMarket: 'Schools, exam prep centers, universities, online learning platforms, and parents of students interested in basic mathematics and olympiads.',
+        bizModelTitle: 'Revenue model',
+        bizModel1: 'Free educational edition for schools',
+        bizModel2: 'Teacher/class subscription for smart quiz builder and progress reports',
+        bizModel3: 'Enterprise license for institutes and LMS platforms',
+        bizValueTitle: 'Value proposition',
+        bizValue: 'Visual learning of sets via interactive Venn diagrams, instant quiz feedback, and subset generation — suitable for Kharazmi Festival as a scientific-technological work.',
+        bizGrowthTitle: 'Growth potential',
+        bizGrowth: 'Add set algebra topics, introductory probability, PDF worksheet export, and a Progressive Web App mobile version.',
+        bizPathTitle: 'Roadmap',
+        bizPath: 'Current prototype → school pilot → bilingual release → teacher accounts and question bank.',
+        phA: 'e.g. 1,2,3',
+        phB: 'e.g. 2,3,4',
+        phC: 'e.g. 3,5,6',
+        phQuiz: 'e.g. 1,2,3'
+      }
+    };
+
+    let currentLang = 'fa';
+    function t(key) {
+      return (T[currentLang] && T[currentLang][key]) || (T.fa[key] || key);
+    }
+
+    function applyStaticI18n() {
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'fa' ? 'rtl' : 'ltr';
+      document.title = t('appTitle');
+      const map = {
+        appTitle: 'appTitle',
+        lblSetCount: 'lblSetCount',
+        tabVenn: 'tabVenn',
+        tabSubsets: 'tabSubsets',
+        tabQuiz: 'tabQuiz',
+        tabBiz: 'tabBiz',
+        vennCaption: 'vennCaption',
+        labelA: 'labelA',
+        labelB: 'labelB',
+        labelC: 'labelC',
+        vennNote: 'vennNote',
+        lblSubsetSelect: 'lblSubsetSelect',
+        btnCalcSubsets: 'btnCalcSubsets',
+        subsetNote: 'subsetNote',
+        btnNewQuiz: 'btnNewQuiz',
+        bizTitle: 'bizTitle',
+        bizMarketTitle: 'bizMarketTitle',
+        bizMarket: 'bizMarket',
+        bizModelTitle: 'bizModelTitle',
+        bizModel1: 'bizModel1',
+        bizModel2: 'bizModel2',
+        bizModel3: 'bizModel3',
+        bizValueTitle: 'bizValueTitle',
+        bizValue: 'bizValue',
+        bizGrowthTitle: 'bizGrowthTitle',
+        bizGrowth: 'bizGrowth',
+        bizPathTitle: 'bizPathTitle',
+        bizPath: 'bizPath'
+      };
+      Object.keys(map).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(map[id]);
+      });
+      document.getElementById('langBtn').textContent = t('langBtn');
+      document.getElementById('btnClear2').textContent = t('btnClear');
+      document.getElementById('btnClear3').textContent = t('btnClear');
+      document.getElementById('setA').placeholder = t('phA');
+      document.getElementById('setB').placeholder = t('phB');
+      document.getElementById('setC').placeholder = t('phC');
+
+      const rb = document.getElementById('resultBox');
+      if (!rb.dataset.locked) rb.textContent = t('resultPlaceholder');
+
+      refreshSubsetSelect();
+      // اگر آزمون قفل نیست و پیام اولیه است، به‌روز کن
+      if (!quizState) {
+        document.getElementById('quizArea').innerHTML =
+          `<div class="quiz-box">${t('quizInit')}</div>`;
+        document.getElementById('quizFeedback').textContent = '';
+      } else if (!quizState.locked) {
+        // بازسازی ظاهر سوال با زبان جدید (بدون تغییر state)
+        rebuildQuizUI();
+      }
+    }
+
+    document.getElementById('langBtn').addEventListener('click', () => {
+      currentLang = currentLang === 'fa' ? 'en' : 'fa';
+      applyStaticI18n();
+      render();
+      if (quizState) drawQuizVenn();
+    });
+
+    /* ========== منطق اصلی (منبع: کد های برنامه.docx) ========== */
+    let currentHighlight = 'none';
+    let numSets = 3;
+    const canvas = document.getElementById('vennCanvas');
+    const ctx = canvas.getContext('2d');
+    let quizState = null;
+    const COL = {
+      union: 'rgba(59, 130, 246, 0.42)',
+      inter: 'rgba(34, 197, 94, 0.42)',
+      diff:  'rgba(239, 68, 68, 0.48)',
+      single:'rgba(251, 191, 36, 0.40)'
+    };
+
+    function parseSet(str) {
+      if (!str || !String(str).trim()) return [];
+      return [...new Set(String(str).split(/[,،\s]+/).map(s => s.trim()).filter(Boolean))];
+    }
+    function getSets() {
+      return {
+        A: new Set(parseSet(document.getElementById('setA').value)),
+        B: new Set(parseSet(document.getElementById('setB').value)),
+        C: new Set(parseSet(document.getElementById('setC').value))
+      };
+    }
+    function getRegionsFromSets(A, B, C, n) {
+      A = A instanceof Set ? A : new Set(A);
+      B = B instanceof Set ? B : new Set(B);
+      C = C instanceof Set ? C : new Set(C);
+      const onlyA = [], onlyB = [], onlyC = [], AB = [], AC = [], BC = [], ABC = [];
+      const all = new Set([...A, ...B, ...(n === 3 ? C : [])]);
+      for (const x of all) {
+        const inA = A.has(x), inB = B.has(x), inC = n === 3 && C.has(x);
+        if (n === 2) {
+          if (inA && inB) AB.push(x);
+          else if (inA) onlyA.push(x);
+          else if (inB) onlyB.push(x);
+        } else {
+          if (inA && inB && inC) ABC.push(x);
+          else if (inA && inB) AB.push(x);
+          else if (inA && inC) AC.push(x);
+          else if (inB && inC) BC.push(x);
+          else if (inA) onlyA.push(x);
+          else if (inB) onlyB.push(x);
+          else if (inC) onlyC.push(x);
+        }
+      }
+      return { onlyA, onlyB, onlyC, AB, AC, BC, ABC };
+    }
+    function getRegions() {
+      const { A, B, C } = getSets();
+      return getRegionsFromSets(A, B, C, numSets);
+    }
+    function getVisibleRegions(op, regions) {
+      const empty = { onlyA: [], onlyB: [], onlyC: [], AB: [], AC: [], BC: [], ABC: [] };
+      if (!op || op === 'none') {
+        return numSets === 2
+          ? { onlyA: regions.onlyA, onlyB: regions.onlyB, AB: regions.AB, onlyC: [], AC: [], BC: [], ABC: [] }
+          : regions;
+      }
+      const show = { ...empty };
+      const add = (keys) => keys.forEach(k => { show[k] = regions[k] || []; });
+      if (op === 'A') add(numSets === 2 ? ['onlyA', 'AB'] : ['onlyA', 'AB', 'AC', 'ABC']);
+      else if (op === 'B') add(numSets === 2 ? ['onlyB', 'AB'] : ['onlyB', 'AB', 'BC', 'ABC']);
+      else if (op === 'C') add(['onlyC', 'AC', 'BC', 'ABC']);
+      else if (op === 'A∪B') add(numSets === 2 ? ['onlyA', 'onlyB', 'AB'] : ['onlyA', 'onlyB', 'AB', 'AC', 'BC', 'ABC']);
+      else if (op === 'A∪C') add(['onlyA', 'onlyC', 'AB', 'AC', 'BC', 'ABC']);
+      else if (op === 'B∪C') add(['onlyB', 'onlyC', 'AB', 'AC', 'BC', 'ABC']);
+      else if (op === 'A∪B∪C') add(['onlyA', 'onlyB', 'onlyC', 'AB', 'AC', 'BC', 'ABC']);
+      else if (op === 'A∩B') add(numSets === 2 ? ['AB'] : ['AB', 'ABC']);
+      else if (op === 'A∩C') add(['AC', 'ABC']);
+      else if (op === 'B∩C') add(['BC', 'ABC']);
+      else if (op === 'A∩B∩C') add(['ABC']);
+      else if (op === 'A−B') add(numSets === 2 ? ['onlyA'] : ['onlyA', 'AC']);
+      else if (op === 'B−A') add(numSets === 2 ? ['onlyB'] : ['onlyB', 'BC']);
+      else if (op === 'A−C') add(['onlyA', 'AB']);
+      else if (op === 'C−A') add(['onlyC', 'BC']);
+      else if (op === 'B−C') add(['onlyB', 'AB']);
+      else if (op === 'C−B') add(['onlyC', 'AC']);
+      return show;
+    }    function getCorrectRegionKeys(op, n) {
+      const tests = n === 2
+        ? [
+            ['onlyA', { A: 1, B: 0, C: 0 }],
+            ['onlyB', { A: 0, B: 1, C: 0 }],
+            ['AB',    { A: 1, B: 1, C: 0 }]
+          ]
+        : [
+            ['onlyA', { A: 1, B: 0, C: 0 }],
+            ['onlyB', { A: 0, B: 1, C: 0 }],
+            ['onlyC', { A: 0, B: 0, C: 1 }],
+            ['AB',    { A: 1, B: 1, C: 0 }],
+            ['AC',    { A: 1, B: 0, C: 1 }],
+            ['BC',    { A: 0, B: 1, C: 1 }],
+            ['ABC',   { A: 1, B: 1, C: 1 }]
+          ];
+
+      const keys = [];
+      for (const [key, m] of tests) {
+        const sA = m.A ? new Set(['__x__']) : new Set();
+        const sB = m.B ? new Set(['__x__']) : new Set();
+        const sC = m.C ? new Set(['__x__']) : new Set();
+        const res = computeResultFrom(op, sA, sB, sC);
+        if (res.includes('__x__')) keys.push(key);
+      }
+      return keys;
+    }
+    function circlePath(x, y, r, c = ctx) {
+      c.beginPath();
+      c.arc(x, y, r, 0, Math.PI * 2);
+    }
+    function fillCircle(x, y, r, color, c = ctx) {
+      circlePath(x, y, r, c);
+      c.fillStyle = color;
+      c.fill();
+    }
+function placeMembers(arr, x, y, maxW) {
+  if (!arr || !arr.length) return;
+
+  // پاکسازی گیومه فقط برای نمایش
+  const items = arr.map(m => {
+    let s = String(m).trim();
+    if ((s.startsWith("'") && s.endsWith("'") && s.length >= 2) ||
+        (s.startsWith('"') && s.endsWith('"') && s.length >= 2)) {
+      s = s.slice(1, -1).trim();
+    }
+    return s;
+  }).filter(s => s.length > 0);
+
+  if (!items.length) return;
+
+  ctx.font = '12px Tahoma';
+  ctx.fillStyle = document.body.classList.contains('dark') ? '#e2e8f0' : '#0f172a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // فاصلهٔ بیشتر بین اعضا (بدون ویرگول)
+  const GAP = '   ';      // ۳ فاصله — اگر باز کم بود بگذارید '    '
+  const LINE_H = 16;      // فاصلهٔ عمودی بین سطرها
+  const MAX_LINES = 5;    // حداکثر سطر در همان ناحیه
+
+  // شکستن به چند سطر وقتی در عرض ناحیه جا نشود
+  const lines = [];
+  let line = '';
+
+  items.forEach((m, i) => {
+    const trial = line ? line + GAP + m : m;
+    if (ctx.measureText(trial).width <= maxW) {
+      line = trial;
+    } else {
+      if (line) lines.push(line);
+      line = m; // عضو جدید در سطر بعد (همان ناحیه)
+    }
+    if (i === items.length - 1 && line) lines.push(line);
+  });
+
+  const shown = lines.slice(0, MAX_LINES);
+  shown.forEach((ln, i) => {
+    ctx.fillText(
+      ln,
+      x,
+      y + (i - (shown.length - 1) / 2) * LINE_H
+    );
+  });
+}    function getPositions(w = canvas.width, h = canvas.height, n = numSets) {
+      const cx = w / 2, cy = h / 2;
+      if (n === 2) {
+        const r = Math.min(w, h) * 0.28;
+        return { A: { x: cx - r * 0.55, y: cy }, B: { x: cx + r * 0.55, y: cy }, C: null, cx, cy, r };
+      }
+      const r = Math.min(w, h) * 0.26;
+      return {
+        A: { x: cx - r * 0.55, y: cy - r * 0.35 },
+        B: { x: cx + r * 0.55, y: cy - r * 0.35 },
+        C: { x: cx, y: cy + r * 0.55 },
+        cx, cy, r
+      };
+    }
+
+    function applyHighlight(pos) {
+      const op = currentHighlight;
+      if (!op || op === 'none') return;
+      const r = pos.r;
+      let color = COL.single;
+      if (op.includes('∪')) color = COL.union;
+      else if (op.includes('∩')) color = COL.inter;
+      else if (op.includes('−')) color = COL.diff;
+
+      ctx.save();
+      if (op === 'A') fillCircle(pos.A.x, pos.A.y, r, color);
+      else if (op === 'B') fillCircle(pos.B.x, pos.B.y, r, color);
+      else if (op === 'C' && pos.C) fillCircle(pos.C.x, pos.C.y, r, color);
+      else if (op === 'A∪B') { fillCircle(pos.A.x, pos.A.y, r, color); fillCircle(pos.B.x, pos.B.y, r, color); }
+      else if (op === 'A∪C' && pos.C) { fillCircle(pos.A.x, pos.A.y, r, color); fillCircle(pos.C.x, pos.C.y, r, color); }
+      else if (op === 'B∪C' && pos.C) { fillCircle(pos.B.x, pos.B.y, r, color); fillCircle(pos.C.x, pos.C.y, r, color); }
+      else if (op === 'A∪B∪C' && pos.C) {
+        fillCircle(pos.A.x, pos.A.y, r, color);
+        fillCircle(pos.B.x, pos.B.y, r, color);
+        fillCircle(pos.C.x, pos.C.y, r, color);
+      }
+      else if (op === 'A∩B') {
+        ctx.beginPath(); ctx.arc(pos.A.x, pos.A.y, r, 0, Math.PI * 2); ctx.clip();
+        fillCircle(pos.B.x, pos.B.y, r, color);
+      }
+      else if (op === 'A∩C' && pos.C) {
+        ctx.beginPath(); ctx.arc(pos.A.x, pos.A.y, r, 0, Math.PI * 2); ctx.clip();
+        fillCircle(pos.C.x, pos.C.y, r, color);
+      }
+      else if (op === 'B∩C' && pos.C) {
+        ctx.beginPath(); ctx.arc(pos.B.x, pos.B.y, r, 0, Math.PI * 2); ctx.clip();
+        fillCircle(pos.C.x, pos.C.y, r, color);
+      }
+      else if (op === 'A∩B∩C' && pos.C) {
+        ctx.beginPath(); ctx.arc(pos.A.x, pos.A.y, r, 0, Math.PI * 2); ctx.clip();
+        ctx.beginPath(); ctx.arc(pos.B.x, pos.B.y, r, 0, Math.PI * 2); ctx.clip();
+        fillCircle(pos.C.x, pos.C.y, r, color);
+      }
+      else if (op === 'A−B') {
+        fillCircle(pos.A.x, pos.A.y, r, color);
+        ctx.globalCompositeOperation = 'destination-out';
+        fillCircle(pos.B.x, pos.B.y, r, '#000');
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      else if (op === 'B−A') {
+        fillCircle(pos.B.x, pos.B.y, r, color);
+        ctx.globalCompositeOperation = 'destination-out';
+        fillCircle(pos.A.x, pos.A.y, r, '#000');
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      else if (op === 'A−C' && pos.C) {
+        fillCircle(pos.A.x, pos.A.y, r, color);
+        ctx.globalCompositeOperation = 'destination-out';
+        fillCircle(pos.C.x, pos.C.y, r, '#000');
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      else if (op === 'C−A' && pos.C) {
+        fillCircle(pos.C.x, pos.C.y, r, color);
+        ctx.globalCompositeOperation = 'destination-out';
+        fillCircle(pos.A.x, pos.A.y, r, '#000');
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      else if (op === 'B−C' && pos.C) {
+        fillCircle(pos.B.x, pos.B.y, r, color);
+        ctx.globalCompositeOperation = 'destination-out';
+        fillCircle(pos.C.x, pos.C.y, r, '#000');
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      else if (op === 'C−B' && pos.C) {
+        fillCircle(pos.C.x, pos.C.y, r, color);
+        ctx.globalCompositeOperation = 'destination-out';
+        fillCircle(pos.B.x, pos.B.y, r, '#000');
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      ctx.restore();
+    }
+
+    function render() {
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = document.body.classList.contains('dark') ? '#0f172a' : '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+
+  const pos = getPositions();
+  const r = pos.r;
+  const regions = getRegions();
+
+  // فقط ناحیهٔ انتخاب‌شده رنگ می‌شود؛ همهٔ اعضا همیشه نمایش داده می‌شوند
+  applyHighlight(pos);
+const strokeA = '#000000', 
+      strokeB = '#f97316', 
+      strokeC = '#a855f7';  ctx.lineWidth = 3;
+
+  circlePath(pos.A.x, pos.A.y, r);
+  ctx.strokeStyle = strokeA;
+  ctx.stroke();
+
+  circlePath(pos.B.x, pos.B.y, r);
+  ctx.strokeStyle = strokeB;
+  ctx.stroke();
+
+  if (pos.C) {
+    circlePath(pos.C.x, pos.C.y, r);
+    ctx.strokeStyle = strokeC;
+    ctx.stroke();
+  }
+
+  // نمایش همهٔ اعضا از regions کامل (نه show فیلترشده)
+  if (numSets === 2) {
+    placeMembers(regions.onlyA, pos.A.x - 58, pos.A.y, 55);
+    placeMembers(regions.onlyB, pos.B.x + 58, pos.B.y, 55);
+    placeMembers(regions.AB, pos.cx, pos.cy, 50);
+  } else {
+    placeMembers(regions.onlyA, pos.A.x - 58, pos.A.y - 30, 52);
+    placeMembers(regions.onlyB, pos.B.x + 58, pos.B.y - 30, 52);
+    placeMembers(regions.onlyC, pos.C.x, pos.C.y + 55, 52);
+    placeMembers(regions.AB, pos.cx, pos.cy - 72, 44);
+    placeMembers(regions.AC, pos.cx - 52, pos.cy + 28, 40);
+    placeMembers(regions.BC, pos.cx + 52, pos.cy + 28, 40);
+    placeMembers(regions.ABC, pos.cx, pos.cy + 6, 40);
+  }
+
+  // برچسب‌های A، B، C
+  ctx.font = 'bold 18px Tahoma';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  if (numSets === 2) {
+    ctx.fillStyle = '#1e40af';
+    ctx.fillText('A', pos.A.x - r - 28, pos.A.y);
+    ctx.fillStyle = '#166534';
+    ctx.fillText('B', pos.B.x + r + 28, pos.B.y);
+  } else {
+    ctx.fillStyle = '#1e40af';
+    ctx.fillText('A', pos.A.x - r - 22, pos.A.y - 55);
+    ctx.fillStyle = '#166534';
+    ctx.fillText('B', pos.B.x + r + 22, pos.B.y - 55);
+    ctx.fillStyle = '#991b1b';
+    ctx.fillText('C', pos.C.x, pos.C.y + r + 18);
+  }
+}    function computeResultFrom(op, A, B, C) {
+      A = A instanceof Set ? A : new Set(A);
+      B = B instanceof Set ? B : new Set(B);
+      C = C instanceof Set ? C : new Set(C);
+
+      const U = (X, Y) => new Set([...X, ...Y]);
+      const I = (X, Y) => new Set([...X].filter(x => Y.has(x)));
+      const D = (X, Y) => new Set([...X].filter(x => !Y.has(x)));
+      const arr = (S) => [...S];
+
+      if (op === 'A') return arr(A);
+      if (op === 'B') return arr(B);
+      if (op === 'C') return arr(C);
+
+      if (op === 'A∪B') return arr(U(A, B));
+      if (op === 'A∪C') return arr(U(A, C));
+      if (op === 'B∪C') return arr(U(B, C));
+      if (op === 'A∪B∪C') return arr(U(U(A, B), C));
+
+      if (op === 'A∩B') return arr(I(A, B));
+      if (op === 'A∩C') return arr(I(A, C));
+      if (op === 'B∩C') return arr(I(B, C));
+      if (op === 'A∩B∩C') return arr(I(I(A, B), C));
+
+      if (op === 'A−B') return arr(D(A, B));
+      if (op === 'B−A') return arr(D(B, A));
+      if (op === 'A−C') return arr(D(A, C));
+      if (op === 'C−A') return arr(D(C, A));
+      if (op === 'B−C') return arr(D(B, C));
+      if (op === 'C−B') return arr(D(C, B));
+
+      // عملیات ترکیبی (ops3)
+      if (op === 'A∪(B∩C)') return arr(U(A, I(B, C)));
+      if (op === '(A∩B)∪(A∩C)') return arr(U(I(A, B), I(A, C)));
+      if (op === 'A−(B∪C)') return arr(D(A, U(B, C)));
+      if (op === 'A∩(B−C)') return arr(I(A, D(B, C)));
+      if (op === '(A∪B)−C') return arr(D(U(A, B), C));
+      if (op === '(A−B)∪C') return arr(U(D(A, B), C));
+      if (op === 'A∪(B−C)') return arr(U(A, D(B, C)));
+      if (op === 'A−(B∪(C−A))') return arr(D(A, U(B, D(C, A))));
+      if (op === '(A∩B)∪(A−C)') return arr(U(I(A, B), D(A, C)));
+      if (op === '(A∪C)∩(B∪C)') return arr(I(U(A, C), U(B, C)));
+      if (op === 'A−(B∩(C∪A))') return arr(D(A, I(B, U(C, A))));
+      if (op === '(A∪B∪C)−(A∩B∩C)') return arr(D(U(U(A, B), C), I(I(A, B), C)));
+      if (op === 'A∪(B∩(C−A))') return arr(U(A, I(B, D(C, A))));
+      if (op === '(A−B)∩(C∪B)') return arr(I(D(A, B), U(C, B)));
+      if (op === '(A∩C)∪(B−A)') return arr(U(I(A, C), D(B, A)));
+      if (op === 'A−((B∪C)∩A)') return arr(D(A, I(U(B, C), A)));
+      if (op === '(A∪B)∩(C−A)') return arr(I(U(A, B), D(C, A)));
+      if (op === 'A∪(B−(C∩A))') return arr(U(A, D(B, I(C, A))));
+      if (op === '(A−B)∪(C∩A)') return arr(U(D(A, B), I(C, A)));
+      if (op === 'A∩(B∪(C−A))') return arr(I(A, U(B, D(C, A))));
+
+      return [];
+    }    function computeResult(op) {
+      const { A, B, C } = getSets();
+      return computeResultFrom(op, A, B, C);
+    }
+    function highlight(op) {
+      currentHighlight = op;
+      const rb = document.getElementById('resultBox');
+      if (op === 'none') {
+        document.getElementById('setA').value = '';
+        document.getElementById('setB').value = '';
+        document.getElementById('setC').value = '';
+        rb.textContent = t('resultPlaceholder');
+        rb.dataset.locked = '';
+        currentHighlight = 'none';
+        render();
+        return;
+      }
+      const res = computeResult(op);
+      rb.textContent = res.length === 0 ? `${op} = ∅` : `${op} = { ${res.join(', ')} }`;
+      rb.dataset.locked = '1';
+      render();
+    }
+
+    function refreshSubsetSelect() {
+      const sel = document.getElementById('subsetSelect');
+      const prev = sel.value;
+      sel.innerHTML = '';
+            const opts = numSets === 2
+        ? [
+            { v: 'A', t: t('optA') },
+            { v: 'B', t: t('optB') },
+            { v: 'all', t: t('optAll2') }
+          ]
+        : [
+            { v: 'A', t: t('optA') },
+            { v: 'B', t: t('optB') },
+            { v: 'C', t: t('optC') }
+          ];      opts.forEach(o => {
+        const opt = document.createElement('option');
+        opt.value = o.v;
+        opt.textContent = o.t;
+        sel.appendChild(opt);
+      });
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      loadSelectedSetMembers();
+    }
+    function loadSelectedSetMembers() {
+      const which = document.getElementById('subsetSelect').value;
+      const { A, B, C } = getSets();
+      let members = [];
+      let name = '';
+      if (which === 'A') { members = [...A]; name = 'A'; }
+      else if (which === 'B') { members = [...B]; name = 'B'; }
+      else if (which === 'C') { members = [...C]; name = 'C'; }
+      else {
+        members = [...new Set([...A, ...B, ...(numSets === 3 ? C : [])])];
+        name = numSets === 2 ? 'A ∪ B' : 'A ∪ B ∪ C';
+      }
+      document.getElementById('subsetInput').value = members.join(',');
+      document.getElementById('subsetInputLabel').textContent = t('subsetMembersPrefix') + name + ' ';
+      document.getElementById('subsetResult').textContent = '';
+    }
+    function calcSubsets() {
+      const arr = parseSet(document.getElementById('subsetInput').value);
+      if (arr.length > 10) {
+        document.getElementById('subsetResult').textContent = t('subsetMax');
+        return;
+      }
+      if (arr.length === 0) {
+        document.getElementById('subsetResult').textContent = t('subsetEmpty');
+        return;
+      }
+      const n = arr.length, total = 1 << n, subsets = [];
+      for (let i = 0; i < total; i++) {
+        const s = [];
+        for (let j = 0; j < n; j++) if (i & (1 << j)) s.push(arr[j]);
+        subsets.push(`{${s.join(',')}}`);
+      }
+      document.getElementById('subsetResult').textContent =
+        `${t('subsetCount')}: ${total}  (= 2^${n})\n\n` + subsets.join('\n');
+    }
+    function fmtSet(arr) {
+      return arr.length ? `{ ${[...arr].join(', ')} }` : '∅';
+    }
+    function setsEqual(a, b) {
+      const A = new Set(parseSet(Array.isArray(a) ? a.join(',') : a));
+      const B = new Set(b);
+      if (A.size !== B.size) return false;
+      for (const x of A) if (!B.has(x)) return false;
+      return true;
+    }
+    function regionCenters(pos, n) {
+      if (n === 2) {
+        return {
+          onlyA: { x: pos.A.x - 50, y: pos.A.y },
+          onlyB: { x: pos.B.x + 50, y: pos.B.y },
+          AB:    { x: pos.cx, y: pos.cy }
+        };
+      }
+      return {
+        onlyA: { x: pos.A.x - 50, y: pos.A.y - 25 },
+        onlyB: { x: pos.B.x + 50, y: pos.B.y - 25 },
+        onlyC: { x: pos.C.x, y: pos.C.y + 48 },
+        AB:    { x: pos.cx, y: pos.cy - 58 },
+        AC:    { x: pos.cx - 45, y: pos.cy + 24 },
+        BC:    { x: pos.cx + 45, y: pos.cy + 24 },
+        ABC:   { x: pos.cx, y: pos.cy + 4 }
+      };
+    }
+    function pointInCircle(px, py, c, r) {
+      const dx = px - c.x, dy = py - c.y;
+      return dx * dx + dy * dy <= r * r;
+    }
+    function hitRegion(px, py, pos, n) {
+      const r = pos.r;
+      const inA = pointInCircle(px, py, pos.A, r);
+      const inB = pointInCircle(px, py, pos.B, r);
+      const inC = pos.C ? pointInCircle(px, py, pos.C, r) : false;
+      if (n === 2) {
+        if (inA && inB) return 'AB';
+        if (inA) return 'onlyA';
+        if (inB) return 'onlyB';
+        return null;
+      }
+      if (inA && inB && inC) return 'ABC';
+      if (inA && inB && !inC) return 'AB';
+      if (inA && inC && !inB) return 'AC';
+      if (inB && inC && !inA) return 'BC';
+      if (inA && !inB && !inC) return 'onlyA';
+      if (inB && !inA && !inC) return 'onlyB';
+      if (inC && !inA && !inB) return 'onlyC';
+      return null;
+    }
+
+    function drawQuizVenn() {
+      const qc = document.getElementById('quizCanvas');
+      if (!qc || !quizState) return;
+      const c = qc.getContext('2d');
+      const w = qc.width, h = qc.height;
+      const n = quizState.n;
+      c.clearRect(0, 0, w, h);
+      c.fillStyle = document.body.classList.contains('dark') ? '#0f172a' : '#ffffff';
+      c.fillRect(0, 0, w, h);
+      const pos = getPositions(w, h, n);
+      const r = pos.r;
+      const selected = new Set(quizState.selectedRegions);
+      const paintRegion = (key, color) => {
+        c.save();
+        if (n === 2) {
+          if (key === 'onlyA') {
+            c.beginPath(); c.arc(pos.A.x, pos.A.y, r, 0, Math.PI*2); c.clip();
+            c.beginPath(); c.rect(0,0,w,h); c.arc(pos.B.x, pos.B.y, r, 0, Math.PI*2);
+            c.clip('evenodd'); c.fillStyle = color; c.fillRect(0,0,w,h);
+          } else if (key === 'onlyB') {
+            c.beginPath(); c.arc(pos.B.x, pos.B.y, r, 0, Math.PI*2); c.clip();
+            c.beginPath(); c.rect(0,0,w,h); c.arc(pos.A.x, pos.A.y, r, 0, Math.PI*2);
+            c.clip('evenodd'); c.fillStyle = color; c.fillRect(0,0,w,h);
+          } else if (key === 'AB') {
+            c.beginPath(); c.arc(pos.A.x, pos.A.y, r, 0, Math.PI*2); c.clip();
+            c.beginPath(); c.arc(pos.B.x, pos.B.y, r, 0, Math.PI*2); c.clip();
+            c.fillStyle = color; c.fillRect(0,0,w,h);
+          }
+        } else {
+          const clipIn = (P) => { c.beginPath(); c.arc(P.x, P.y, r, 0, Math.PI*2); c.clip(); };
+          const clipOut = (P) => {
+            c.beginPath(); c.rect(0,0,w,h); c.arc(P.x, P.y, r, 0, Math.PI*2); c.clip('evenodd');
+          };
+          if (key === 'onlyA') { clipIn(pos.A); clipOut(pos.B); clipOut(pos.C); c.fillStyle=color; c.fillRect(0,0,w,h); }
+          if (key === 'onlyB') { clipIn(pos.B); clipOut(pos.A); clipOut(pos.C); c.fillStyle=color; c.fillRect(0,0,w,h); }
+          if (key === 'onlyC') { clipIn(pos.C); clipOut(pos.A); clipOut(pos.B); c.fillStyle=color; c.fillRect(0,0,w,h); }
+          if (key === 'AB')  { clipIn(pos.A); clipIn(pos.B); clipOut(pos.C); c.fillStyle=color; c.fillRect(0,0,w,h); }
+          if (key === 'AC')  { clipIn(pos.A); clipIn(pos.C); clipOut(pos.B); c.fillStyle=color; c.fillRect(0,0,w,h); }
+          if (key === 'BC')  { clipIn(pos.B); clipIn(pos.C); clipOut(pos.A); c.fillStyle=color; c.fillRect(0,0,w,h); }
+          if (key === 'ABC') { clipIn(pos.A); clipIn(pos.B); clipIn(pos.C); c.fillStyle=color; c.fillRect(0,0,w,h); }
+        }
+        c.restore();
+      };
+      selected.forEach(k => paintRegion(k, 'rgba(34, 197, 94, 0.45)'));
+      c.lineWidth = 2.5;
+      circlePath(pos.A.x, pos.A.y, r, c); c.strokeStyle = '#3b82f6'; c.stroke();
+      circlePath(pos.B.x, pos.B.y, r, c); c.strokeStyle = '#22c55e'; c.stroke();
+      if (pos.C) { circlePath(pos.C.x, pos.C.y, r, c); c.strokeStyle = '#ef4444'; c.stroke(); }
+      c.font = 'bold 15px Tahoma';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      if (n === 2) {
+        c.fillStyle = '#1e40af'; c.fillText('A', pos.A.x - r - 16, pos.A.y);
+        c.fillStyle = '#166534'; c.fillText('B', pos.B.x + r + 16, pos.B.y);
+      } else {
+        c.fillStyle = '#1e40af'; c.fillText('A', pos.A.x - r - 14, pos.A.y - 40);
+        c.fillStyle = '#166534'; c.fillText('B', pos.B.x + r + 14, pos.B.y - 40);
+        c.fillStyle = '#991b1b'; c.fillText('C', pos.C.x, pos.C.y + r + 14);
+      }
+      const centers = regionCenters(pos, n);
+      c.font = '10px Tahoma';
+      c.fillStyle = document.body.classList.contains('dark') ? '#cbd5e1' : '#64748b';
+      c.textAlign = 'center';
+      Object.keys(centers).forEach(k => {
+        if (selected.has(k)) {
+          c.fillStyle = '#166534';
+          c.font = 'bold 11px Tahoma';
+          c.fillText('✓', centers[k].x, centers[k].y);
+          c.fillStyle = document.body.classList.contains('dark') ? '#cbd5e1' : '#64748b';
+          c.font = '10px Tahoma';
+        }
+      });
+      c.font = '11px Tahoma';
+      c.fillStyle = document.body.classList.contains('dark') ? '#94a3b8' : '#64748b';
+      c.textAlign = currentLang === 'fa' ? 'right' : 'left';
+      const labelX = currentLang === 'fa' ? w - 10 : 10;
+      c.fillText(t('vennLabel'), labelX, h - 12);
+    }
+
+    function onQuizCanvasClick(e) {
+      if (!quizState || quizState.locked) return;
+      const qc = document.getElementById('quizCanvas');
+      const rect = qc.getBoundingClientRect();
+      const scaleX = qc.width / rect.width;
+      const scaleY = qc.height / rect.height;
+      const px = (e.clientX - rect.left) * scaleX;
+      const py = (e.clientY - rect.top) * scaleY;
+      const pos = getPositions(qc.width, qc.height, quizState.n);
+      const key = hitRegion(px, py, pos, quizState.n);
+      if (!key) return;
+      const i = quizState.selectedRegions.indexOf(key);
+      if (i >= 0) quizState.selectedRegions.splice(i, 1);
+      else quizState.selectedRegions.push(key);
+      drawQuizVenn();
+    }
+    function opTitle(op) {
+      if (op.includes('∪')) return t('union');
+      if (op.includes('∩')) return t('inter');
+      if (op.includes('−')) return t('diff');
+      return t('singleSet');
+    }
+
+    function rebuildQuizUI() {
+      if (!quizState) return;
+      const n = quizState.n;
+      const aArr = quizState.setsSnapshot.A;
+      const bArr = quizState.setsSnapshot.B;
+      const cArr = quizState.setsSnapshot.C;
+      const op = quizState.op;
+      const setLines = n === 2
+        ? `A = ${fmtSet(aArr)}<br>B = ${fmtSet(bArr)}`
+        : `A = ${fmtSet(aArr)}<br>B = ${fmtSet(bArr)}<br>C = ${fmtSet(cArr)}`;
+      const prevAns = document.getElementById('quizAns') ? document.getElementById('quizAns').value : '';
+      document.getElementById('quizArea').innerHTML = `
+        <div class="quiz-box">
+          <div class="quiz-q">
+            <strong>${t('yourExample')}</strong><br>${setLines}
+          </div>
+          <div class="quiz-q">
+            <strong>${t('question')} (${opTitle(op)}):</strong>
+            ${currentLang === 'fa'
+              ? `مقدار <span style="direction:ltr;display:inline-block;font-weight:700">${op}</span> ${t('findValue')}`
+              : `${t('findValue')} <span style="direction:ltr;display:inline-block;font-weight:700">${op}</span>.`}
+          </div>
+          <div class="quiz-grid">
+            <div>
+              <label><strong>${t('writeMembers')}</strong> ${t('membersHint')}
+                <input type="text" id="quizAns" placeholder="${t('phQuiz')}" value="${prevAns.replace(/"/g, '&quot;')}" />
+              </label>
+              <p class="note">${t('clickRegions')} ${op} ${t('clickRegions2')}</p>
+              <button onclick="checkQuiz()" style="margin-top:0.6rem">${t('checkAnswer')}</button>
+              <button class="secondary" onclick="resetQuizSelection()" style="margin-top:0.6rem">${t('resetRegions')}</button>
+            </div>
+            <div>
+              <canvas id="quizCanvas" width="360" height="300"></canvas>
+              <p class="note" style="text-align:center">${t('clickHint')}</p>
+            </div>
+          </div>
+        </div>
+      `;
+      const qc = document.getElementById('quizCanvas');
+      qc.addEventListener('click', onQuizCanvasClick);
+      drawQuizVenn();
+    }
+
+    function newQuiz() {
+      const n = numSets;
+      const { A, B, C } = getSets();
+      const aArr = [...A], bArr = [...B], cArr = [...C];
+      if (aArr.length + bArr.length + (n === 3 ? cArr.length : 0) === 0) {
+        document.getElementById('quizArea').innerHTML = `
+          <div class="quiz-box">${t('quizNeedData')}</div>`;
+        document.getElementById('quizFeedback').textContent = '';
+        quizState = null;
+        return;
+      }
+      const ops2 = ['A∪B', 'A∩B', 'A−B', 'B−A'];
+      const ops3 = [
+        'A∪B', 'A∩B', 'A−B', 'B−A',
+        'A∪C', 'A∩C', 'A−C', 'C−A',
+        'B∪C', 'B∩C', 'B−C', 'C−B',
+        'A∪B∪C', 'A∩B∩C',
+        // مثال‌های جدید با ترکیب اجتماع، اشتراک و تفاضل (همه قابل پیش‌بینی، بدون تکرار)
+        'A∪(B∩C)', '(A∩B)∪(A∩C)', 'A−(B∪C)', 'A∩(B−C)',
+        '(A∪B)−C', '(A−B)∪C', 'A∪(B−C)', 'A−(B∪(C−A))',
+        '(A∩B)∪(A−C)', '(A∪C)∩(B∪C)', 'A−(B∩(C∪A))', '(A∪B∪C)−(A∩B∩C)',
+        'A∪(B∩(C−A))', '(A−B)∩(C∪B)', '(A∩C)∪(B−A)', 'A−((B∪C)∩A)',
+        '(A∪B)∩(C−A)', 'A∪(B−(C∩A))', '(A−B)∪(C∩A)', 'A∩(B∪(C−A))'
+      ];      const pool = n === 2 ? ops2 : ops3;
+      const op = pool[Math.floor(Math.random() * pool.length)];
+      const correctMembers = computeResultFrom(op, A, B, C);
+      const correctRegions = getCorrectRegionKeys(op, n);
+      quizState = {
+        op,
+        n,
+        correctMembers,
+        correctRegions,
+        selectedRegions: [],
+        locked: false,
+        setsSnapshot: { A: aArr, B: bArr, C: cArr }
+      };
+      document.getElementById('quizFeedback').textContent = '';
+      rebuildQuizUI();
+    }
+    function resetQuizSelection() {
+      if (!quizState || quizState.locked) return;
+      quizState.selectedRegions = [];
+      drawQuizVenn();
+    }
+    function checkQuiz() {
+      if (!quizState) return;
+      const raw = document.getElementById('quizAns').value.trim();
+      const userMembers = (raw === '' || raw === '∅' || raw === '{}' || raw === 'emptyset')
+        ? []
+        : parseSet(raw);
+      const membersOk = setsEqual(userMembers, quizState.correctMembers);
+      const sel = [...quizState.selectedRegions].sort().join(',');
+      const cor = [...quizState.correctRegions].sort().join(',');
+      const regionsOk = (quizState.correctMembers.length === 0)
+        ? quizState.selectedRegions.length === 0
+        : sel === cor;
+      const fb = document.getElementById('quizFeedback');
+      const correctText = quizState.correctMembers.length
+        ? `{ ${quizState.correctMembers.join(', ')} }`
+        : '∅';
+      if (membersOk && regionsOk) {
+        fb.style.color = '#16a34a';
+        fb.textContent = `${t('excellent')}  ${quizState.op} = ${correctText}`;
+        quizState.locked = true;
+      } else if (membersOk && !regionsOk) {
+        fb.style.color = '#ca8a04';
+        fb.textContent = `${t('membersOkRegionsBad')} (${correctText})، ${t('regionsStillBad')} ${quizState.op}.`;
+      } else if (!membersOk && regionsOk) {
+        fb.style.color = '#ca8a04';
+        fb.textContent = `${t('regionsOkMembersBad')} ${correctText}`;
+      } else {
+        fb.style.color = '#dc2626';
+        fb.textContent = `${t('bothBad')} ${correctText} ${t('reselect')}`;
+      }
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'quiz' && quizState) drawQuizVenn();
+        if (btn.dataset.tab === 'subsets') refreshSubsetSelect();
+      });
+    });
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      render();
+      if (quizState) drawQuizVenn();
+    });
+    document.getElementById('setCount').addEventListener('change', (e) => {
+      numSets = +e.target.value;
+      document.getElementById('labelC').style.display = numSets === 3 ? 'block' : 'none';
+      document.getElementById('setC').style.display = numSets === 3 ? 'block' : 'none';
+      document.getElementById('ops2').style.display = numSets === 2 ? 'flex' : 'none';
+      document.getElementById('ops3').style.display = numSets === 3 ? 'flex' : 'none';
+      currentHighlight = 'none';
+      document.getElementById('resultBox').textContent = t('resultPlaceholder');
+      document.getElementById('resultBox').dataset.locked = '';
+      refreshSubsetSelect();
+      render();
+    });
+    document.getElementById('subsetSelect').addEventListener('change', loadSelectedSetMembers);
+    ['setA', 'setB', 'setC'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        currentHighlight = 'none';
+        document.getElementById('resultBox').textContent = t('resultPlaceholder');
+        document.getElementById('resultBox').dataset.locked = '';
+        render();
+      });
+    });
+
+    document.getElementById('setCount').value = '3';
+    document.getElementById('setCount').dispatchEvent(new Event('change'));
+    document.getElementById('setA').value = '';
+    document.getElementById('setB').value = '';
+    document.getElementById('setC').value = '';
+    document.getElementById('resultBox').textContent = t('resultPlaceholder');
+    document.getElementById('quizArea').innerHTML = `
+      <div class="quiz-box">${t('quizInit')}</div>`;
+    refreshSubsetSelect();
+    applyStaticI18n();
+    render();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
